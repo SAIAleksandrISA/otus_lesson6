@@ -3,8 +3,7 @@
 
 int main()
 {
-    MyMatrix matrix;
-
+    Matrix<int, 0> matrix;
     for (int i = 0; i < 10; ++i)
     {
         matrix[i][i] = i;

@@ -1,7 +1,10 @@
 #pragma once
 #include <map>
 #include <utility>
-class MyMatrix
+
+template <typename T,T defValue>
+
+class Matrix
 {
 public:
     class CellProxy;
@@ -9,53 +12,56 @@ public:
     class RowProxy
     {
     public:
-        RowProxy(MyMatrix& m, int x) : m_matrix(m), m_x(x)
+        RowProxy(Matrix& m, int x) : m_matrix(m), m_x(x)
         {
         }
+
         CellProxy operator[](int y);
+
     private:
-        MyMatrix& m_matrix;
+        Matrix& m_matrix;
         int m_x;
     };
 
     class CellProxy
     {
     public:
-        CellProxy(MyMatrix& m, int x, int y) : m_matrix(m), m_x(x), m_y(y)
+        CellProxy(Matrix& m, int x, int y) : m_matrix(m), m_x(x), m_y(y)
         {
         }
-        CellProxy& operator=(int value)
+
+        CellProxy& operator=(const T& value)
         {
-            if (value == 0)
+            if (value == defValue)
             {
                 m_matrix.m_data.erase({ m_x, m_y });
             }
             else
             {
-                m_matrix.m_data[{m_x, m_y}] = value;
+                m_matrix.m_data[{ m_x, m_y }] = value;
             }
             return *this;
         }
 
-        operator int() const
+        operator T() const
         {
             auto it = m_matrix.m_data.find({ m_x, m_y });
             if (it != m_matrix.m_data.end())
             {
                 return it->second;
             }
-            return 0;
+            return defValue;
         }
 
     private:
-        MyMatrix& m_matrix;
+        Matrix& m_matrix;
         int m_x;
         int m_y;
     };
 
 public:
-    MyMatrix() = default;
-    ~MyMatrix() = default;
+    Matrix() = default;
+    ~Matrix() = default;
 public:
     size_t size() const
     {
@@ -69,28 +75,28 @@ public:
     class Iterator
     {
     public:
-        Iterator(std::map<std::pair<int, int>, int>::const_iterator i) : it(i)
+        Iterator(typename std::map<std::pair<int, int>, T>::const_iterator it) : m_it(it)
         {
         }
 
         auto operator*() const
         {
-            return std::make_tuple(it->first.first, it->first.second, it->second);
+            return std::make_tuple(m_it->first.first, m_it->first.second, m_it->second);
         }
 
         Iterator& operator++()
         {
-            ++it;
+            ++m_it;
             return *this;
         }
 
         bool operator!=(const Iterator& other) const
         {
-            return it != other.it;
+            return m_it != other.m_it;
         }
 
     private:
-        std::map<std::pair<int, int>, int>::const_iterator it;
+        typename std::map<std::pair<int, int>, T>::const_iterator m_it;
     };
 
     Iterator begin() const
@@ -107,7 +113,8 @@ private:
     std::map<std::pair<int, int>, int> m_data;
 };
 
-inline MyMatrix::CellProxy MyMatrix::RowProxy::operator[](int y)
+template <typename T, T defValue>
+inline typename Matrix<T, defValue>::CellProxy Matrix<T, defValue>::RowProxy::operator[](int y)
 {
     return CellProxy(m_matrix, m_x, y);
 }
